@@ -87,16 +87,20 @@ Resposta (chaves iguais ao `DashboardStats` do front):
 
 Relatórios gerenciais **em PDF** (`Content-Type: application/pdf`, download como anexo), gerados com
 `pdfmake` e fonte Roboto embutida. Todos seguem o mesmo padrão visual, voltado à gestão e à prestação
-de contas: **capa** (logo, título, período, emissão e índice), **resumo executivo** (indicadores +
+de contas: **capa** (logo do sistema e logo da ONG, título, período, emissão e índice), **resumo executivo** (indicadores +
 texto descritivo), seções numeradas com **gráficos** (colunas, rosca, barras, progresso) e tabelas, e
 **notas metodológicas**. Não há fichas individuais: a ficha de cada animal/acolhedor é impressa nas
 respectivas telas.
 
-| Método | Rota                      | Acesso | Filtros (query)          |
-| ------ | ------------------------- | ------ | ------------------------ |
-| GET    | `/relatorios/animais`     | ADMIN  | `de`, `ate`, `especie`   |
-| GET    | `/relatorios/acolhedores` | ADMIN  | `de`, `ate`              |
-| GET    | `/relatorios/doacoes`     | ADMIN  | `de`, `ate`              |
+| Método | Rota                             | Acesso | Filtros (query)        |
+| ------ | -------------------------------- | ------ | ---------------------- |
+| GET    | `/relatorios/animais`            | ADMIN  | `de`, `ate`, `especie` |
+| GET    | `/relatorios/acolhedores`        | ADMIN  | `de`, `ate`            |
+| GET    | `/relatorios/doacoes`            | ADMIN  | `de`, `ate`            |
+| GET    | `/relatorios/doacoes-realizadas` | ADMIN  | `de`, `ate`            |
+
+A logo da ONG fica em `assets/logo-ong.png` (raiz do projeto) e aparece na capa e no cabeçalho de
+todas as páginas; sem o arquivo, o PDF é gerado sem ela.
 
 - `de` / `ate`: ISO date-time (o front envia início/fim do dia local). Sem período = todo o histórico.
   `de > ate` → **400**.
@@ -112,9 +116,30 @@ Conteúdo de cada relatório:
 - **Acolhedores** (tutores + adotantes, ver [regra de situação](./00-visao-geral.md#glossário)):
   perfil dos acolhedores, tempo de guarda, cadastros/adoções/devoluções do período, onde está cada
   animal adotado, adotantes com devolução e fila de espera pela primeira adoção.
-- **Doações:** arrecadação em dinheiro e quantidade de doações no tempo, doações por tipo,
+- **Doações recebidas** (`/relatorios/doacoes`): arrecadação em dinheiro e quantidade de doações no tempo, doações por tipo,
   principais doadores, itens recebidos e estoque (entradas/saídas no período e saldo atual, com a
   mesma regra de saldo do módulo de estoque).
+- **Doações realizadas** (`/relatorios/doacoes-realizadas`): histórico textual e descritivo das
+  doações **feitas pela ONG**, separado das recebidas: resumo em texto, evolução no período,
+  principais beneficiários e tabela cronológica (data, descrição, beneficiário, comprovante).
+
+## Doações realizadas — `DoacoesRealizadasController` / `DoacoesRealizadasModule`
+
+Doações feitas **pela ONG** (modelo `DoacaoRealizada`, tabela `doacoes_realizadas`). Ficam separadas
+das doações recebidas (`/doacoes`): não têm doador nem geram movimentação de estoque.
+
+| Método | Rota                                | Acesso          | Observação                                   |
+| ------ | ----------------------------------- | --------------- | -------------------------------------------- |
+| POST   | `/doacoes-realizadas`               | ADMIN, PROTETOR | `multipart/form-data` (ver abaixo)           |
+| GET    | `/doacoes-realizadas`               | ADMIN, PROTETOR | paginação + `busca`, `de`, `ate` (YYYY-MM-DD) |
+| GET    | `/doacoes-realizadas/:id`           | ADMIN, PROTETOR |                                              |
+| GET    | `/doacoes-realizadas/:id/documento` | ADMIN, PROTETOR | devolve o comprovante (`inline`)             |
+
+- Campos do `POST`: `descricao` (obrigatório), `beneficiario` (opcional), `dataDoacao` (`YYYY-MM-DD`,
+  não pode ser futura) e o arquivo `documento` (obrigatório; JPG, PNG, WEBP, PDF, DOC ou DOCX até
+  10 MB).
+- O comprovante é guardado **no banco** (`bytea`), não no disco: o disco da hospedagem (Render) é
+  apagado a cada deploy. As listagens nunca trazem o conteúdo do arquivo, só nome, tipo e tamanho.
 
 ---
 

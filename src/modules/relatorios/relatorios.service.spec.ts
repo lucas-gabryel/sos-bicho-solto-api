@@ -26,6 +26,7 @@ describe('RelatoriosService', () => {
       buscarAnimais: jest.fn().mockResolvedValue([]),
       buscarAcolhedores: jest.fn().mockResolvedValue([]),
       buscarDoacoes: jest.fn().mockResolvedValue([]),
+      buscarDoacoesRealizadas: jest.fn().mockResolvedValue([]),
       buscarMovimentacoesEstoque: jest.fn().mockResolvedValue([]),
       buscarNomeUsuario: jest.fn().mockResolvedValue('Malba Vinicius'),
     };
@@ -75,7 +76,17 @@ describe('RelatoriosService', () => {
     expect(repository.buscarDoacoes).toHaveBeenCalledTimes(1);
     expect(repository.buscarMovimentacoesEstoque).toHaveBeenCalledTimes(1);
     expect(pdfService.gerar.mock.calls[0][0].titulo).toBe(
-      'Relatório de Doações',
+      'Relatório de Doações Recebidas',
+    );
+  });
+
+  it('gera o relatório de doações realizadas separado das recebidas', async () => {
+    await service.gerarRelatorioDoacoesRealizadas({}, usuario);
+
+    expect(repository.buscarDoacoesRealizadas).toHaveBeenCalledTimes(1);
+    expect(repository.buscarDoacoes).not.toHaveBeenCalled();
+    expect(pdfService.gerar.mock.calls[0][0].titulo).toBe(
+      'Relatório de Doações Realizadas',
     );
   });
 

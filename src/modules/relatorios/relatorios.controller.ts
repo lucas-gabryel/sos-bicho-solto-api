@@ -78,7 +78,8 @@ export class RelatoriosController {
   @ApiProduces('application/pdf')
   @ApiResponse({
     status: 200,
-    description: 'Relatório de doações, doadores e estoque em PDF',
+    description:
+      'Relatório de doações recebidas, doadores e estoque em PDF (doações feitas pela ONG ficam em /relatorios/doacoes-realizadas)',
   })
   async doacoes(
     @Query() filtros: FiltrarRelatorioPeriodoDto,
@@ -89,5 +90,23 @@ export class RelatoriosController {
       usuario,
     );
     return arquivoPdf('doacoes', pdf);
+  }
+
+  @Get('doacoes-realizadas')
+  @Perfis(Perfil.ADMIN)
+  @ApiProduces('application/pdf')
+  @ApiResponse({
+    status: 200,
+    description: 'Relatório histórico das doações feitas pela ONG em PDF',
+  })
+  async doacoesRealizadas(
+    @Query() filtros: FiltrarRelatorioPeriodoDto,
+    @UsuarioAtual() usuario: JwtPayload,
+  ): Promise<StreamableFile> {
+    const pdf = await this.relatoriosService.gerarRelatorioDoacoesRealizadas(
+      filtros,
+      usuario,
+    );
+    return arquivoPdf('doacoes-realizadas', pdf);
   }
 }

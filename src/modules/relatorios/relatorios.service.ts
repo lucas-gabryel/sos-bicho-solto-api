@@ -6,6 +6,7 @@ import {
   MetadadosRelatorio,
   montarRelatorioAnimais,
 } from './builders/relatorio-animais.builder';
+import { montarRelatorioDoacoesRealizadas } from './builders/relatorio-doacoes-realizadas.builder';
 import { montarRelatorioDoacoes } from './builders/relatorio-doacoes.builder';
 import { FiltrarRelatorioAnimaisDto } from './dto/filtrar-relatorio-animais.dto';
 import { FiltrarRelatorioPeriodoDto } from './dto/filtrar-relatorio-periodo.dto';
@@ -66,6 +67,22 @@ export class RelatoriosService {
 
     return this.relatoriosPdfService.gerar(
       montarRelatorioDoacoes(doacoes, movimentacoes, filtros, meta),
+    );
+  }
+
+  async gerarRelatorioDoacoesRealizadas(
+    filtros: FiltrarRelatorioPeriodoDto,
+    usuario: JwtPayload,
+  ): Promise<Buffer> {
+    this.validarPeriodo(filtros);
+
+    const [doacoes, meta] = await Promise.all([
+      this.relatoriosRepository.buscarDoacoesRealizadas(),
+      this.metadados(usuario),
+    ]);
+
+    return this.relatoriosPdfService.gerar(
+      montarRelatorioDoacoesRealizadas(doacoes, filtros, meta),
     );
   }
 
