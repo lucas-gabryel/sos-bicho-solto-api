@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 // Identidade visual dos relatórios: a mesma logo do sistema (app/icon.svg do
 // front — patinha branca sobre quadrado laranja em degradê) e a capa.
 
@@ -58,4 +61,23 @@ export function fundoCapaSvg(largura: number, altura: number): string {
     `<text x="40" y="${altura - 50}" font-family="Roboto" font-size="8" fill="#64748B">Documento gerado pelo sistema SOS Bicho Solto para gestão interna e prestação de contas à sociedade.</text>` +
     `</svg>`
   );
+}
+
+// Logo da ONG parceira (Grupamento Ambiental do Agreste e Sertão), exibida na
+// capa e no cabeçalho de todos os relatórios. O arquivo fica em assets/ na
+// raiz do projeto (fora do src) e é carregado uma única vez, como data URI.
+const CAMINHO_LOGO_ONG = join(process.cwd(), 'assets', 'logo-ong.png');
+let logoOngCache: string | null | undefined;
+
+export function logoOngDataUri(): string | null {
+  if (logoOngCache === undefined) {
+    try {
+      const conteudo = readFileSync(CAMINHO_LOGO_ONG);
+      logoOngCache = `data:image/png;base64,${conteudo.toString('base64')}`;
+    } catch {
+      // Sem o arquivo o relatório continua sendo gerado, só sem a logo.
+      logoOngCache = null;
+    }
+  }
+  return logoOngCache;
 }
