@@ -6,6 +6,7 @@ import {
   AcolhedorRelatorio,
   AdocaoRelatorio,
   AnimalRelatorio,
+  DoacaoRealizadaRelatorio,
   DoacaoRelatorio,
   IRelatoriosRepository,
   MovimentacaoEstoqueRelatorio,
@@ -141,6 +142,37 @@ export class RelatoriosPrismaRepository implements IRelatoriosRepository {
       doador: doacao.doador
         ? { id: doacao.doador.id, nome: doacao.doador.nomeRazaoSocial }
         : null,
+    }));
+  }
+
+  async buscarDoacoesRealizadas(): Promise<DoacaoRealizadaRelatorio[]> {
+    const doacoes = await this.prisma.doacaoRealizada.findMany({
+      where: { ativo: true },
+      orderBy: [{ dataDoacao: 'asc' }, { criadoEm: 'asc' }],
+      // Sem o conteúdo do comprovante: o relatório só cita o arquivo.
+      select: {
+        descricao: true,
+        beneficiario: true,
+        dataDoacao: true,
+        documentoNome: true,
+        registradoPor: { select: { nome: true } },
+      },
+    });
+
+    return doacoes.map((doacao) => ({
+      descricao: doacao.descricao,
+      beneficiario: doacao.beneficiario,
+      // Gravada ao meio-dia UTC: normaliza para meia-noite UTC antes de
+      // ancorar ao meio-dia local, como nas doações recebidas.
+      dataDoacao: new Date(
+        Date.UTC(
+          doacao.dataDoacao.getUTCFullYear(),
+          doacao.dataDoacao.getUTCMonth(),
+          doacao.dataDoacao.getUTCDate(),
+        ) + MEIO_DIA_LOCAL_MS,
+      ),
+      documentoNome: doacao.documentoNome,
+      registradoPor: doacao.registradoPor?.nome ?? null,
     }));
   }
 

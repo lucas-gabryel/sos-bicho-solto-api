@@ -21,7 +21,15 @@ import {
   graficoProgresso,
   graficoRosca,
 } from './graficos';
-import { CORES_MARCA, fundoCapaSvg, logoSvg } from './identidade-visual';
+import {
+  CORES_MARCA,
+  fundoCapaSvg,
+  logoOngDataUri,
+  logoSvg,
+} from './identidade-visual';
+
+const TAMANHO_LOGO_ONG_CAPA = 92;
+const TAMANHO_LOGO_ONG_CABECALHO = 22;
 
 // Roboto distribuída com o pdfmake, embutida no PDF: a aparência é a mesma em
 // qualquer visualizador (as fontes padrão do PDF dependem de substituição).
@@ -125,12 +133,26 @@ function montarCapa(documento: DocumentoRelatorio): Content[] {
   ];
   if (celulasInfo.length % 2 !== 0) celulasInfo.push({ text: '' });
 
+  const logoOng = logoOngDataUri();
+
   return [
     {
       svg: logoSvg(54, true),
       width: 54,
       absolutePosition: { x: MARGEM, y: 52 },
     },
+    ...(logoOng
+      ? [
+          {
+            image: logoOng,
+            width: TAMANHO_LOGO_ONG_CAPA,
+            absolutePosition: {
+              x: A4.largura - MARGEM - TAMANHO_LOGO_ONG_CAPA,
+              y: 34,
+            },
+          } as Content,
+        ]
+      : []),
     {
       stack: [
         {
@@ -513,6 +535,8 @@ export function montarDefinicaoPdf(
 ): TDocumentDefinitions {
   const rodape = `Emitido em ${formatarDataHora(documento.geradoEm)} por ${documento.geradoPor}`;
 
+  const logoOng = logoOngDataUri();
+
   return {
     pageSize: 'A4',
     pageMargins: [MARGEM, 66, MARGEM, 50],
@@ -553,6 +577,15 @@ export function montarDefinicaoPdf(
                 fontSize: 8,
                 margin: [0, 3, 0, 0],
               },
+              ...(logoOng
+                ? [
+                    {
+                      image: logoOng,
+                      width: TAMANHO_LOGO_ONG_CABECALHO,
+                      margin: [8, -3, 0, 0],
+                    } as Content,
+                  ]
+                : []),
             ],
           },
     // A capa não conta na numeração.

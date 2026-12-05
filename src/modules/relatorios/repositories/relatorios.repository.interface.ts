@@ -74,6 +74,15 @@ export interface DoacaoRelatorio {
   doador: { id: string; nome: string } | null;
 }
 
+export interface DoacaoRealizadaRelatorio {
+  descricao: string;
+  beneficiario: string | null;
+  // Data civil ancorada ao meio-dia local, como em DoacaoRelatorio.
+  dataDoacao: Date;
+  documentoNome: string;
+  registradoPor: string | null;
+}
+
 export interface MovimentacaoEstoqueRelatorio {
   tipo: TipoMovimentacaoEstoque;
   tipoItem: TipoDoacao;
@@ -90,6 +99,7 @@ export interface IRelatoriosRepository {
   buscarAnimais(especie?: EspecieAnimal): Promise<AnimalRelatorio[]>;
   buscarAcolhedores(): Promise<AcolhedorRelatorio[]>;
   buscarDoacoes(): Promise<DoacaoRelatorio[]>;
+  buscarDoacoesRealizadas(): Promise<DoacaoRealizadaRelatorio[]>;
   // Em ordem cronológica, como exige o cálculo de saldo do estoque.
   buscarMovimentacoesEstoque(): Promise<MovimentacaoEstoqueRelatorio[]>;
   buscarNomeUsuario(id: string): Promise<string | null>;

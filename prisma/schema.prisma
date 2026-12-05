@@ -22,6 +22,7 @@ model Usuario {
   doacoesRegistradas       Doacao[]              @relation("DoacaoRegistrador")
   movimentacoesRegistradas MovimentacaoEstoque[] @relation("MovimentacaoRegistrador")
   eventosAnimalRegistrados EventoAnimal[]        @relation("EventoAnimalRegistrador")
+  doacoesRealizadas        DoacaoRealizada[]     @relation("DoacaoRealizadaRegistrador")
 
   @@map("usuarios")
 }
@@ -64,28 +65,28 @@ model Doador {
 }
 
 model Animal {
-  id              String        @id @default(uuid())
-  numeroRegistro  String        @unique @map("numero_registro")
+  id              String         @id @default(uuid())
+  numeroRegistro  String         @unique @map("numero_registro")
   nome            String
   especie         EspecieAnimal
   raca            String
   sexo            SexoAnimal
   porte           PorteAnimal?
   cor             String
-  pesoInicial     Decimal       @map("peso_inicial") @db.Decimal(5, 2)
-  pesoAtual       Decimal?      @map("peso_atual") @db.Decimal(5, 2)
-  dataNascimento  DateTime?     @map("data_nascimento") @db.Date
-  castrado        Boolean       @default(false)
-  vacinado        Boolean       @default(false)
-  localResgate    String        @map("local_resgate")
+  pesoInicial     Decimal        @map("peso_inicial") @db.Decimal(5, 2)
+  pesoAtual       Decimal?       @map("peso_atual") @db.Decimal(5, 2)
+  dataNascimento  DateTime?      @map("data_nascimento") @db.Date
+  castrado        Boolean        @default(false)
+  vacinado        Boolean        @default(false)
+  localResgate    String         @map("local_resgate")
   observacoes     String?
-  status          StatusAnimal  @default(ACOLHIMENTO)
-  tutorId         String?       @map("tutor_id")
-  ativo           Boolean       @default(true)
-  criadoEm        DateTime      @default(now()) @map("criado_em")
-  criadoPorId     String?       @map("criado_por_id")
-  modificadoEm    DateTime      @updatedAt @map("modificado_em")
-  modificadoPorId String?       @map("modificado_por_id")
+  status          StatusAnimal   @default(ACOLHIMENTO)
+  tutorId         String?        @map("tutor_id")
+  ativo           Boolean        @default(true)
+  criadoEm        DateTime       @default(now()) @map("criado_em")
+  criadoPorId     String?        @map("criado_por_id")
+  modificadoEm    DateTime       @updatedAt @map("modificado_em")
+  modificadoPorId String?        @map("modificado_por_id")
   adocoes         Adocao[]
   tutor           Tutor?         @relation(fields: [tutorId], references: [id])
   fotos           FotoAnimal[]
@@ -226,6 +227,29 @@ model Doacao {
   @@index([doadorId])
   @@index([dataRecebimento])
   @@map("doacoes")
+}
+
+// Doações feitas PELA ONG (a animais, outras entidades ou à comunidade).
+// Ficam separadas das doações recebidas (Doacao): não têm doador nem mexem no
+// estoque. O comprovante é guardado no próprio banco porque o disco da
+// hospedagem é efêmero.
+model DoacaoRealizada {
+  id                String   @id @default(uuid())
+  descricao         String
+  beneficiario      String?
+  dataDoacao        DateTime @map("data_doacao") @db.Date
+  documentoNome     String   @map("documento_nome")
+  documentoTipo     String   @map("documento_tipo")
+  documentoTamanho  Int      @map("documento_tamanho")
+  documentoConteudo Bytes    @map("documento_conteudo")
+  registradoPorId   String?  @map("registrado_por_id")
+  ativo             Boolean  @default(true)
+  criadoEm          DateTime @default(now()) @map("criado_em")
+  modificadoEm      DateTime @updatedAt @map("modificado_em")
+  registradoPor     Usuario? @relation("DoacaoRealizadaRegistrador", fields: [registradoPorId], references: [id], onDelete: SetNull)
+
+  @@index([dataDoacao])
+  @@map("doacoes_realizadas")
 }
 
 enum TipoMovimentacaoEstoque {

@@ -238,7 +238,7 @@ export function montarRelatorioDoacoes(
   );
 
   return {
-    titulo: 'Relatório de Doações',
+    titulo: 'Relatório de Doações Recebidas',
     finalidade:
       'Arrecadação em dinheiro e itens, doadores e a movimentação do estoque da ONG no período.',
     geradoEm: meta.geradoEm,
@@ -429,6 +429,7 @@ export function montarRelatorioDoacoes(
       'Valores e quantidades consideram as doações com data de recebimento dentro do período analisado.',
       'O saldo do estoque segue a mesma regra da tela de estoque: entradas somam, saídas subtraem e ajustes redefinem o saldo do item.',
       'Doações e movimentações excluídas do cadastro não são consideradas.',
+      'As doações feitas pela ONG estão no Relatório de Doações Realizadas, emitido separadamente.',
     ],
   };
 }

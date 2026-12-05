@@ -12,6 +12,7 @@ import { AnimaisModule } from './modules/animais/animais.module';
 import { TutoresModule } from './modules/tutores/tutores.module';
 import { DoadoresModule } from './modules/doadores/doadores.module';
 import { DoacoesModule } from './modules/doacoes/doacoes.module';
+import { DoacoesRealizadasModule } from './modules/doacoes-realizadas/doacoes-realizadas.module';
 import { EstoqueModule } from './modules/estoque/estoque.module';
 import { AdocoesModule } from './modules/adocoes/adocoes.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
@@ -27,6 +28,7 @@ import { RelatoriosModule } from './modules/relatorios/relatorios.module';
     TutoresModule,
     DoadoresModule,
     DoacoesModule,
+    DoacoesRealizadasModule,
     EstoqueModule,
     AdocoesModule,
     DashboardModule,
